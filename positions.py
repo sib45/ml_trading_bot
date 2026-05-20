@@ -1,11 +1,3 @@
-"""
-Lesson 9 - Paper trading position log
-Tracks open positions from signals, shows what to exit today,
-and updates exit prices once the lookforward window has passed.
-
-Lesson 10 bridge: optionally fires Alpaca orders when broker.py is available.
-Import failures are caught so positions.py works standalone without broker.py.
-"""
 import pandas as pd
 import yfinance as yf
 from datetime import datetime, timedelta
@@ -43,7 +35,7 @@ def save_positions(df: pd.DataFrame):
 
 #Adds new signals as open positions
 def add_signals(signals: pd.DataFrame):
-    """Convert new regime-filtered signals into open positions."""
+    #Converts new regime-filtered signals into open positions."""
     positions = load_positions()
 
     new_rows = []
@@ -148,7 +140,7 @@ def report():
         print(open_pos[["name", "ticker", "trade_type", "entry_date",
                          "entry_price", "exit_due_date"]].to_string(index=False))
 
-    # Positions due for exit today or overdue
+    #Positions due for exit today or overdue
     due = open_pos[open_pos["exit_due_date"] <= TODAY]
     if not due.empty:
         print("\n*** EXIT ALERT - these positions are due to be closed ***")
@@ -166,15 +158,22 @@ def report():
 #Runs the pipeline
 if __name__ == "__main__":
     from main import run_pipeline
+    from model import retrain_if_new_data, filter_signals
+
+    #Retrain if new data closed since last run
+    retrain_if_new_data()
 
     if BROKER_AVAILABLE:
         account_summary()
 
-    # 1. Get today's filtered signals and add any new ones as positions
-    #    (broker orders fired automatically inside add_signals for new entries)
+    # 1. Scrape + score signals, apply ML filter, add new ones as positions
     enriched = run_pipeline()
     if enriched is not None and not enriched.empty:
-        add_signals(enriched)
+        passed = filter_signals(enriched)
+        if not passed.empty:
+            add_signals(passed)
+        else:
+            print("No signals passed the ML filter today.")
 
     # 2. Close out any positions whose exit window has passed
     update_exits()

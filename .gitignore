@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 data/*.csv
+_patch_positions.py
+_write_model.py
+data/model.joblib
+data/model_meta.json

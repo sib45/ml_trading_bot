@@ -13,22 +13,14 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.metrics import classification_report, roc_auc_score
 
+from config import MODEL_PATH, META_PATH, BACKTEST_CSV, TRADES_CSV, WIN_PROB_THRESHOLD
 from features import build_features, load_training_data
-
-MODEL_PATH = Path("data/model.joblib")
-META_PATH  = Path("data/model_meta.json")
-MODEL_PATH.parent.mkdir(exist_ok=True)
-
-#Minimum win probability to act on a signal (replaces min_score=7)
-WIN_PROB_THRESHOLD = 0.55
-
 
 #Train
 def train(path=None) -> RandomForestClassifier:
     #Trains a Random Forest on historical signals and save to disk
     #Returns the fitted model
-    from features import TRADES_CSV
-    source = path or Path("data/backtest_results.csv")
+    source = path or BACKTEST_CSV
     if not source.exists():
         source = TRADES_CSV
 
@@ -90,9 +82,9 @@ def retrain_if_new_data(path=None) -> bool:
     ##3. If count grew (or no metadata exists), retrain and update meta.
     ##4. Return True if retrain happened, False otherwise positions.py calls this at startup 
     #As positions close and return_pct fills in, the model gets fresher weights automatically
-    source = path or Path("data/backtest_results.csv")
+    source = path or BACKTEST_CSV
     if not source.exists():
-        source = Path("data/trades.csv")
+        source = TRADES_CSV
     if not source.exists():
         print("No training data found -- skipping retrain.")
         return False
@@ -160,7 +152,7 @@ if __name__ == "__main__":
     model = train()
 
     print("\n=== Testing filter_signals on training data ===")
-    source = Path("data/backtest_results.csv")
+    source = BACKTEST_CSV
     df = pd.read_csv(source).dropna(subset=["return_pct"])
     passed = filter_signals(df)
     print(f"\nPassed signals ({len(passed)}):")

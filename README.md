@@ -8,6 +8,22 @@ Built in two phases:
 
 ---
 
+## DISCLAIMER
+
+**Paper trading only** — This bot trades on Alpaca paper (simulated) accounts. No real money is at risk.
+
+**Not financial advice** — This is an educational/research project. Do not use for actual trading without thorough testing and professional review.
+
+**Limited dataset** — Model trained on 49 historical signals over 2 months (March–May 2026). This small sample size limits the generalizability of predictions, particularly to different market regimes or longer time horizons.
+
+**VIX dominance** — The Random Forest's most important feature is VIX (37%). Model performance may degrade significantly during regime shifts (e.g., from bull to bear markets).
+
+**No guarantees** — Past performance does not guarantee future results. Congressional stock disclosures, while legally required, may not consistently predict future stock moves.
+
+**Terms of service** — Verify compliance with capitoltrades.com's terms before deployment. Scraping may require permission or rate limiting.
+
+---
+
 ## How it works
 
 1. **Scrape** — Playwright scrapes capitoltrades.com for recent congressional stock disclosures

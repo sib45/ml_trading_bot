@@ -1,0 +1,8 @@
+playwright==1.43.0
+pandas==2.0.0
+yfinance==0.2.32
+alpaca-py==0.43.4
+python-dotenv==1.2.2
+scikit-learn==1.8.0
+joblib==1.5.3
+scipy==1.17.1

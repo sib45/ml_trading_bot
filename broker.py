@@ -11,6 +11,8 @@ from alpaca.trading.requests import MarketOrderRequest
 from alpaca.trading.enums import OrderSide, TimeInForce
 import pandas as pd
 
+from config import TOTAL_CAPITAL_USD, MAX_POSITION_PCT, MIN_ORDER_USD, WIN_PROB_THRESHOLD
+
 load_dotenv(Path(__file__).parent / ".env")
 
 API_KEY    = os.getenv("ALPACA_API_KEY")
@@ -18,12 +20,6 @@ SECRET_KEY = os.getenv("ALPACA_SECRET_KEY")
 
 #paper=True forces the paper trading endpoint regardless of base URL
 client = TradingClient(API_KEY, SECRET_KEY, paper=True)
-
-#Capital management
-TOTAL_CAPITAL_USD  = 127.00   #£100 at ~1.27
-MAX_POSITION_PCT   = 0.10     #hard cap: 10% per trade = $12.70
-MIN_ORDER_USD      = 5.00     #Alpaca fractional minimum
-WIN_PROB_THRESHOLD = 0.55     #signals below this are not traded
 
 
 def position_size_usd(win_prob: float) -> float:

@@ -4,6 +4,7 @@
 import pandas as pd
 import numpy as np
 from pathlib import Path
+from config import BACKTEST_CSV, TRADES_CSV
 
 #Label definition
 # A trade is a win if price_change_pct > 0 for buys, or < 0 for sells
@@ -91,10 +92,9 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     return feat
 
 
-#Builds x, y from the historical trades CSV
-TRADES_CSV = Path("data/trades.csv")
-
-def load_training_data(path: Path = TRADES_CSV) -> tuple[pd.DataFrame, pd.Series]:
+def load_training_data(path=None) -> tuple[pd.DataFrame, pd.Series]:
+    if path is None:
+        path = TRADES_CSV
     #Load enriched signals from CSV and return (X, y) ready for sklearn.
     #Drops rows where price_change_pct is missing (signal not yet resolved).
     df = pd.read_csv(path)
@@ -115,10 +115,7 @@ def load_training_data(path: Path = TRADES_CSV) -> tuple[pd.DataFrame, pd.Series
 #Standalone diagnostics
 if __name__ == "__main__":
     #Tries backtest results first (more data), fall back to trades.csv
-    candidates = [
-        Path("data/backtest_results.csv"),
-        Path("data/trades.csv"),
-    ]
+    candidates = [BACKTEST_CSV, TRADES_CSV]
     source = next((p for p in candidates if p.exists()), None)
     if source is None:
         print("No data found. Run backtest.py first.")
